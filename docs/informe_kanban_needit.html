@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informe Sprint Kanban - NeedIt (NEEDIT-DEVS)</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #2563eb;
+      
+      --done-bg: #dcfce7;
+      --done-text: #166534;
+      --done-border: #22c55e;
+      
+      --review-bg: #f3e8ff;
+      --review-text: #6b21a8;
+      --review-border: #a855f7;
+      
+      --progress-bg: #fef3c7;
+      --progress-text: #92400e;
+      --progress-border: #f59e0b;
+      
+      --backlog-bg: #e0f2fe;
+      --backlog-text: #075985;
+      --backlog-border: #0ea5e9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 30px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Botón flotante para imprimir/guardar PDF */
+    .print-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .btn-print {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+      transition: background 0.2s;
+    }
+
+    .btn-print:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* Cabecera Ejecutiva */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 32px 36px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .repo-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    /* Tarjetas de Resumen KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .kpi-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Secciones por Estado */
+    .status-section {
+      margin-bottom: 32px;
+      page-break-inside: avoid;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .status-done .status-header { background: var(--done-bg); color: var(--done-text); border-left: 5px solid var(--done-border); }
+    .status-review .status-header { background: var(--review-bg); color: var(--review-text); border-left: 5px solid var(--review-border); }
+    .status-progress .status-header { background: var(--progress-bg); color: var(--progress-text); border-left: 5px solid var(--progress-border); }
+    .status-backlog .status-header { background: var(--backlog-bg); color: var(--backlog-text); border-left: 5px solid var(--backlog-border); }
+
+    .count-pill {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    /* Lista de Tarjetas de Tareas */
+    .task-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      page-break-inside: avoid;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .task-number {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+      margin-right: 6px;
+    }
+
+    .task-desc {
+      font-size: 13.5px;
+      color: #475569;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .badge-label-backend { background: #dbeafe; color: #1e40af; }
+    .badge-label-frontend { background: #fce7f3; color: #9d174d; }
+    .badge-label-documentation { background: #e0e7ff; color: #3730a3; }
+    .badge-label-burocracy { background: #fef9c3; color: #854d0e; }
+
+    .badge-size {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-est {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .assignee {
+      margin-left: auto;
+      font-weight: 600;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 30px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Estilos específicos al exportar a PDF */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-bar {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+      }
+      .task-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="print-bar">
+    <button class="btn-print" onclick="window.print()">🖨️ Guardar como PDF / Imprimir</button>
+  </div>
+
+  <header>
+    <div>
+      <h1>NeedIt — Sprint 0 Kanban</h1>
+      <p>Informe detallado de seguimiento de tareas • Equipo: Franchutech, Nahiomy06, Fongus172 (Iván)</p>
+    </div>
+    <div class="repo-badge">
+      github.com/NEEDIT-DEVS/need-it-core
+    </div>
+  </header>
+
+  <!-- Resumen de métricas -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Total Tareas</div>
+      <div class="kpi-value">26</div>
+      <div class="kpi-sub">100% registradas en GitHub</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Completadas (Done)</div>
+      <div class="kpi-value" style="color: #16a34a;">7</div>
+      <div class="kpi-sub">26.9% del Sprint finalizado</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">En Revisión / Progreso</div>
+      <div class="kpi-value" style="color: #d97706;">8</div>
+      <div class="kpi-sub">2 en revisión · 6 en curso</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Pendientes (Backlog)</div>
+      <div class="kpi-value" style="color: #0284c7;">11</div>
+      <div class="kpi-sub">Planificadas para ejecución</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Horas Estimadas</div>
+      <div class="kpi-value">88h</div>
+      <div class="kpi-sub">19h completadas · 18h en curso</div>
+    </div>
+  </div>
+
+  <!-- Contenedor dinámico donde se pintan las columnas -->
+  <div id="board-content"></div>
+
+  <footer>
+    Documento generado automáticamente a partir del tablero privado de GitHub Projects (NEEDIT-DEVS) • Fecha de exportación: 17/11/2026
+  </footer>
+</div>
+
+<script>
+  const data = {"items":[{"assignees":["Franchutech"],"content":{"body":"SPT0-BURO-09-Montajes y Correcciones del Trabajo Escrito","number":26,"title":"SPT0-BURO-09-Montajes y Correcciones del Trabajo Escrito"},"labels":["burocracy"],"status":"In review","title":"SPT0-BURO-09-Montajes y Correcciones del Trabajo Escrito"},{"assignees":["Franchutech"],"content":{"body":"Crear carpetas backend, frontend, docs en develop y blindar main.\n\nEstimación: 2h (Size: S)","number":6,"title":"[SPT0-BACK-01] Seguimiento continuo Monorepo y Ramas"},"estimate":2,"labels":["backend"],"size":"XL","status":"In review","title":"[SPT0-BACK-01] Seguimiento continuo Monorepo y Ramas"},{"assignees":["Nahiomy06"],"content":{"body":"Documentar obligaciones fiscales (IVA, IRPF) y cualquier otro necesario relacionado a tema fiscal\nEstimación: 6h (Size: M)","number":3,"title":"[SPT0-BURO-03] Obligaciones Fiscales"},"estimate":6,"labels":["burocracy"],"size":"M","status":"In progress","title":"[SPT0-BURO-03] Obligaciones Fiscales"},{"assignees":["Fongus172"],"content":{"body":"Identificar líneas de subvención de la Consejería de Industria de Cantabria.\n\nEstimación: 4h (Size: M)","number":4,"title":"[SPT0-BURO-04] Estudio de Ayudas y Subvenciones (SODERCAN) y otras del estado, o de la Comunidad Autónoma"},"estimate":4,"labels":["burocracy"],"size":"M","status":"In progress","title":"[SPT0-BURO-04] Estudio de Ayudas y Subvenciones (SODERCAN) y otras del estado, o de la Comunidad Autónoma"},{"assignees":["Nahiomy06"],"content":{"body":"Desarrollar los 9 bloques del lienzo Canvas para el SaaS NeedIt.\n\nEstimación: 6h (Size: M)","number":5,"title":"[SPT0-BURO-05] Modelo de Negocio Canvas Completo"},"estimate":6,"labels":["burocracy"],"size":"M","status":"In progress","title":"[SPT0-BURO-05] Modelo de Negocio Canvas Completo"},{"assignees":["Fongus172"],"content":{"body":"Confeccionar la matriz DAFO cruzada con el CAME frente a competidores de economía circular.\n\nEstimación: 4h (Size: S)","number":2,"title":"[SPT0-BURO-02] Análisis DAFO y CAME"},"estimate":4,"labels":["burocracy"],"size":"S","status":"Done","title":"[SPT0-BURO-02] Análisis DAFO y CAME"},{"assignees":["Franchutech"],"content":{"body":"Redactar la misión, visión, valores y estructura corporativa de Nexora / NeedIt.\n\nEstimación: 8h (Size: M)","number":1,"title":"[SPT0-BURO-01] Redacción del Plan de Empresa y Misión/Visión"},"estimate":8,"labels":["burocracy"],"size":"M","status":"Done","title":"[SPT0-BURO-01] Redacción del Plan de Empresa y Misión/Visión"},{"assignees":["Franchutech"],"content":{"body":"Vincular issues creados al tablero Kanban automatizado.\n\nEstimación: 2h (Size: S)","number":19,"title":"[SPT0-DOCS-04] Sincronización del Kanban y GitHub Projects"},"estimate":2,"labels":["documentation"],"size":"S","status":"Done","title":"[SPT0-DOCS-04] Sincronización del Kanban y GitHub Projects"},{"assignees":["Nahiomy06"],"content":{"body":"Describir contexto, alcance funcional del marketplace y limitaciones.\n\nEstimación: 5h (Size: M)","number":18,"title":"[SPT0-DOCS-03] Redacción de Introducción y Alcance"},"estimate":5,"labels":["documentation"],"size":"M","status":"Done","title":"[SPT0-DOCS-03] Redacción de Introducción y Alcance"},{"assignees":["Nahiomy06"],"content":{"body":"Descripción: Elaborar y redactar los apartados de la portada, introducción, contexto del proyecto, alcance y limitaciones de la documentación inicial del Sprint 0 correspondientes a Nahiomy.","number":20,"title":"[SPT0-DOCS-06] Redacción de NeedIt y Análisis de Entorno y Competencia"},"labels":["documentation"],"status":"Done","title":"[SPT0-DOCS-06] Redacción de NeedIt y Análisis de Entorno y Competencia"},{"assignees":["Fongus172"],"content":{"body":"Descripción: Redactar los apartados de misión, visión, valores, estructura organizativa, situación actual, posicionamiento y el estado del sector correspondientes a Iván en la memoria del Sprint 0.","number":21,"title":"[SPT0-DOCS-06] Redacción de NeedIt y Análisis de Entorno y Competencia"},"labels":["documentation"],"status":"Done","title":"[SPT0-DOCS-06] Redacción de NeedIt y Análisis de Entorno y Competencia"},{"assignees":["Franchutech"],"content":{"body":"Descripción: Redactar el análisis de empresas competidoras (Evenbytes, CIC Consulting Informático, Plain Concepts, Inetum), la competencia directa (Mondocore/Futmondo), la representación visual, las conclusiones y el análisis de productos competidores (Comunio, Biwenger y Movistar Fantasy Marca) para la memoria del Sprint 0.","number":22,"title":"[SPT0-DOCS-07] Análisis de Competidores y Productos de NeetIt"},"labels":["documentation"],"status":"Done","title":"[SPT0-DOCS-07] Análisis de Competidores y Productos de NeetIt"},{"assignees":["Franchutech"],"content":{"body":"Inicializar proyecto backend con TypeScript, tsconfig.json y app.ts.\n\nEstimación: 4h (Size: S)","number":7,"title":"[SPT0-BACK-02] Configuración del Entorno Node.js + Express + TypeScript"},"estimate":4,"labels":["backend"],"size":"S","status":"Backlog","title":"[SPT0-BACK-02] Configuración del Entorno Node.js + Express + TypeScript"},{"assignees":["Fongus172"],"content":{"body":"Establecer conexión segura con ORM Sequelize contra PostgreSQL usando .env.\n\nEstimación: 6h (Size: M)","number":8,"title":"[SPT0-BACK-03] Configuración de Sequelize ORM y PostgreSQL"},"estimate":6,"labels":["backend"],"size":"M","status":"Backlog","title":"[SPT0-BACK-03] Configuración de Sequelize ORM y PostgreSQL"},{"assignees":["Nahiomy06"],"content":{"body":"Escribir scripts SQL iniciales para usuarios, ligas/equipos y transacciones.\n\nEstimación: 8h (Size: M)","number":9,"title":"[SPT0-BACK-04] Modelado ER Preliminar en Base de Datos"},"estimate":8,"labels":["backend"],"size":"M","status":"Backlog","title":"[SPT0-BACK-04] Modelado ER Preliminar en Base de Datos"},{"assignees":["Franchutech"],"content":{"body":"Organizar carpetas controllers, models, routes, services y middleware.\n\nEstimación: 3h (Size: S)","number":10,"title":"[SPT0-BACK-05] Estructura Modular y Variables de Entorno"},"estimate":3,"labels":["backend"],"size":"S","status":"Backlog","title":"[SPT0-BACK-05] Estructura Modular y Variables de Entorno"},{"assignees":["Fongus172"],"content":{"body":"Crear estructura base del cliente web con Angular y TypeScript.\n\nEstimación: 3h (Size: S)","number":11,"title":"[SPT0-FRONT-01] Inicialización del Proyecto Angular"},"estimate":3,"labels":["frontend"],"size":"S","status":"Backlog","title":"[SPT0-FRONT-01] Inicialización del Proyecto Angular"},{"assignees":["Nahiomy06"],"content":{"body":"Integrar Tailwind CSS y configurar paleta corporativa y tipografía.\n\nEstimación: 4h (Size: S)","number":12,"title":"[SPT0-FRONT-02] Configuración de Tailwind CSS y Estilos"},"estimate":4,"labels":["frontend"],"size":"S","status":"Backlog","title":"[SPT0-FRONT-02] Configuración de Tailwind CSS y Estilos"},{"assignees":["Franchutech"],"content":{"body":"Diseñar componentes atómicos iniciales (botones, tarjetas, contenedores).\n\nEstimación: 6h (Size: M)","number":13,"title":"[SPT0-FRONT-03] Componentes Visuales Reutilizables Base"},"estimate":6,"labels":["frontend"],"size":"M","status":"Backlog","title":"[SPT0-FRONT-03] Componentes Visuales Reutilizables Base"},{"assignees":["Fongus172"],"content":{"body":"Desarrollar vista principal de bienvenida adaptada a dispositivos móviles.\n\nEstimación: 8h (Size: M)","number":14,"title":"[SPT0-FRONT-04] Maquetación de la Landing Page"},"estimate":8,"labels":["frontend"],"size":"M","status":"Backlog","title":"[SPT0-FRONT-04] Maquetación de la Landing Page"},{"assignees":["Nahiomy06"],"content":{"body":"Crear componente modal para aceptación obligatoria de cookies.\n\nEstimación: 3h (Size: S)","number":15,"title":"[SPT0-FRONT-05] Implementación del Modal de Cookies"},"estimate":3,"labels":["frontend"],"size":"S","status":"Backlog","title":"[SPT0-FRONT-05] Implementación del Modal de Cookies"},{"assignees":["Franchutech"],"content":{"body":"Configurar entorno Typst aplicando Guía de Estilo de Decroly (Calibri 10).\n\nEstimación: 3h (Size: S)","number":16,"title":"[SPT0-DOCS-01] Configuración de Typst y Guía de Estilo"},"estimate":3,"labels":["documentation"],"size":"S","status":"Backlog","title":"[SPT0-DOCS-01] Configuración de Typst y Guía de Estilo"},{"assignees":["Fongus172"],"content":{"body":"Redactar portada, índice paginado y de tablas/figuras según APA 7ª ed.\n\nEstimación: 3h (Size: S)","number":17,"title":"[SPT0-DOCS-02] Estructura Base de la Memoria"},"estimate":3,"labels":["documentation"],"size":"S","status":"Backlog","title":"[SPT0-DOCS-02] Estructura Base de la Memoria"},{"assignees":["Franchutech"],"content":{"body":"Documentar obligaciones y temas laborales\nEstimación: 6h (Size: M)","number":23,"title":"SPT0-BURO-06 Obligaciones Laborales"},"labels":["burocracy"],"status":"In progress","title":"SPT0-BURO-06 Obligaciones Laborales"},{"assignees":["Fongus172"],"content":{"body":"SPT0-BURO-07-Elaboración y Explicación del modelo PESTEL","number":24,"title":"SPT0-BURO-07-Elaboración y Explicación del modelo PESTEL"},"labels":["burocracy"],"status":"In progress","title":"SPT0-BURO-07-Elaboración y Explicación del modelo PESTEL"},{"assignees":["Nahiomy06"],"content":{"body":"SPT0-BURO-08-Elaboración y Explicación del modelo de Empatía","number":25,"title":"SPT0-BURO-08-Elaboración y Explicación del modelo de Empatía"},"labels":["burocracy"],"status":"In progress","title":"SPT0-BURO-08-Elaboración y Explicación del modelo de Empatía"}]};
+
+  const sections = [
+    { key: "Done", label: "✅ Done (Completadas)", cssClass: "status-done" },
+    { key: "In review", label: "🟣 In Review (En Revisión)", cssClass: "status-review" },
+    { key: "In progress", label: "🟡 In Progress (En Progreso)", cssClass: "status-progress" },
+    { key: "Backlog", label: "🔵 Backlog (Pendientes)", cssClass: "status-backlog" }
+  ];
+
+  const boardContainer = document.getElementById("board-content");
+
+  sections.forEach(sec => {
+    const tasks = data.items
+      .filter(item => item.status === sec.key)
+      .sort((a, b) => a.content.number - b.content.number);
+
+    if (tasks.length === 0) return;
+
+    const totalHours = tasks.reduce((sum, t) => sum + (t.estimate || 0), 0);
+
+    const sectionEl = document.createElement("div");
+    sectionEl.className = `status-section ${sec.cssClass}`;
+
+    sectionEl.innerHTML = `
+      <div class="status-header">
+        <span>${sec.label}</span>
+        <span class="count-pill">${tasks.length} tareas ${totalHours > 0 ? `• ${totalHours}h estimadas` : ''}</span>
+      </div>
+      <div class="task-list">
+        ${tasks.map(t => {
+          const cleanBody = (t.content.body || "")
+            .replace(/\*\*Estimación:\*\*.*$/gm, "")
+            .replace(/Estimación:.*$/gm, "")
+            .trim();
+
+          const labelHtml = (t.labels || []).map(l => 
+            `<span class="badge badge-label-${l.toLowerCase()}">${l}</span>`
+          ).join("");
+
+          const sizeHtml = t.size ? `<span class="badge badge-size">Talla: ${t.size}</span>` : "";
+          const estHtml = t.estimate ? `<span class="badge badge-est">⏱️ ${t.estimate}h</span>` : "";
+          const assigneesHtml = (t.assignees && t.assignees.length) 
+            ? `<span class="assignee">👤 ${t.assignees.join(", ")}</span>` 
+            : "";
+
+          return `
+            <div class="task-card">
+              <div class="task-top">
+                <div class="task-title">
+                  <span class="task-number">#${t.content.number}</span>${t.title}
+                </div>
+              </div>
+              ${cleanBody && cleanBody !== t.title ? `<div class="task-desc">${cleanBody}</div>` : ""}
+              <div class="task-meta">
+                ${labelHtml}
+                ${sizeHtml}
+                ${estHtml}
+                ${assigneesHtml}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    boardContainer.appendChild(sectionEl);
+  });
+</script>
+
+</body>
+</html>
